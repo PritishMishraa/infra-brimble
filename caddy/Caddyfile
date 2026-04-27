@@ -1,0 +1,36 @@
+{
+	admin 0.0.0.0:2019
+
+	auto_https off
+
+	log {
+		output stdout
+		format console
+		level INFO
+	}
+}
+
+:80 {
+	@platform host {$PLATFORM_HOST:localhost}
+
+	handle @platform {
+		handle /api/* {
+			reverse_proxy api:3000 {
+				flush_interval -1
+				transport http {
+					read_timeout 0
+				}
+			}
+		}
+
+		handle {
+			root * /srv
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
+	handle {
+		respond "no such deployment" 404
+	}
+}

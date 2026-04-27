@@ -1,0 +1,74 @@
+name: brimble
+
+services:
+  buildkit:
+    image: moby/buildkit:v0.16.0
+    container_name: brimble_buildkit
+    restart: unless-stopped
+    privileged: true
+    command:
+      - --addr
+      - tcp://0.0.0.0:1234
+    networks:
+      - brimble_internal
+    volumes:
+      - buildkit_cache:/var/lib/buildkit
+      - builds:/builds
+
+  caddy:
+    build:
+      context: .
+      dockerfile: caddy/Dockerfile
+    container_name: brimble_caddy
+    restart: unless-stopped
+    environment:
+      PLATFORM_HOST: ${PLATFORM_HOST:-localhost}
+    ports:
+      - "${CADDY_HTTP_PORT:-80}:80"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - brimble_internal
+      - brimble_deployments
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: brimble_api
+    restart: unless-stopped
+    environment:
+      PUBLIC_BASE_URL: http://${PLATFORM_HOST:-localhost}:${CADDY_HTTP_PORT:-80}
+      DEPLOYMENT_DOMAIN: ${DEPLOYMENT_DOMAIN:-localhost}
+      CADDY_ADMIN_URL: http://caddy:2019
+      DEPLOYMENT_NETWORK: brimble_deployments
+      DOCKER_SOCKET: /var/run/docker.sock
+      BUILDKIT_HOST: tcp://buildkit:1234
+      DATA_DIR: /data
+      BUILDS_DIR: /builds
+      UPLOADS_DIR: /data/uploads
+      DEFAULT_APP_PORT: "3000"
+      BUILD_CONCURRENCY: "2"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - api_data:/data
+      - builds:/builds
+    networks:
+      - brimble_internal
+    depends_on:
+      - buildkit
+      - caddy
+
+volumes:
+  api_data:
+  buildkit_cache:
+  builds:
+  caddy_data:
+  caddy_config:
+
+networks:
+  brimble_internal:
+    name: brimble_internal
+  brimble_deployments:
+    name: brimble_deployments
