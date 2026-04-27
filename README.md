@@ -101,7 +101,7 @@ The biggest issue I hit was login. My normal browser session showed a broken/uns
 - Sample app: [`examples/sample-app`](./examples/sample-app)
 - Brimble deploy: <https://json.brimble.app/>
 - Brimble deploy source: <https://github.com/PritishMishraa/json>
-- Loom walkthrough: optional, not included
+- Loom walkthrough: <https://youtu.be/oEcmmtZjifQ>
 - Rough time spent: a weekend
 
 ## Time Spent
