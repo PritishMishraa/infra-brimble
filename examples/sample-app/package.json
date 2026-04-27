@@ -1,0 +1,13 @@
+{
+  "name": "brimble-sample-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tiny zero-dep Node HTTP server used to verify the Brimble pipeline end-to-end.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
