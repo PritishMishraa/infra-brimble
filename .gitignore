@@ -1,0 +1,25 @@
+node_modules
+.DS_Store
+dist
+build
+.cache
+.turbo
+.env
+.env.local
+*.log
+*.tsbuildinfo
+
+# Local data
+data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Build contexts pulled into the API at runtime
+apps/api/_builds/
+apps/api/_uploads/
+
+# IDE
+.vscode/
+.idea/
